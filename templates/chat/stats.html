@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Chat stats · Soccer Chat{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Chat Usage Statistics</h1>
+
+    <h2>Lifetime summary</h2>
+    <table>
+      <tbody>
+        <tr><th scope="row">Logged-in users</th><td>{{ log.users }}</td></tr>
+        <tr><th scope="row">Total queries</th><td>{{ log.totalqueries }}</td></tr>
+        <tr><th scope="row">Logged-in queries</th><td>{{ log.totalquerieslogin }}</td></tr>
+        <tr><th scope="row">Logged-in queries per user</th><td>{{ queries_per_user|floatformat:2 }}</td></tr>
+        <tr><th scope="row">Error rate</th><td>{{ log.errorrate|floatformat:2 }}%</td></tr>
+        <tr><th scope="row">Total errors </th><td>{{ log.totalerrors }}</td></tr>
+        <tr><th scope="row">Avg server response</th><td>{{ log.avgresponsechat|floatformat:1 }} ms</td></tr>
+        <tr><th scope="row">Avg human response gap</th><td>{{ log.avgresponsehuman|floatformat:1 }} ms</td></tr>
+        <tr><th scope="row">No results found</th><td>{{ log.totalnoresults }}</td></tr>
+        <tr><th scope="row">No-results rate</th><td>{{ no_results_rate|floatformat:2 }}%</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</br>
+
+  <section class="panel">
+    <h2>Requests by timestamp</h2>
+    <p>
+      Fill in one or both fields. A start alone counts everything since then,
+      an end alone counts everything up to then, and both count the range
+      between them. Times use the site's time zone.
+    </p>
+
+    <form method="get" action="{% url 'chat:stats' %}">
+      <p>
+        <label for="start">From</label>
+        <input type="datetime-local" id="start" name="start" step="1" value="{{ start_raw }}">
+      </p>
+      <p>
+        <label for="end">To</label>
+        <input type="datetime-local" id="end" name="end" step="1" value="{{ end_raw }}">
+      </p>
+      <p>
+        <button type="submit">Search</button>
+        <a href="{% url 'chat:stats' %}">Clear</a>
+      </p>
+    </form>
+
+    {% if search_error %}
+      <p role="alert">{{ search_error }}</p>
+    {% elif search %}
+      <h3>
+        {% if search.start and search.end %}
+          {{ search.start }} to {{ search.end }}
+        {% elif search.start %}
+          Since {{ search.start }}
+        {% else %}
+          Up to {{ search.end }}
+        {% endif %}
+      </h3>
+      <table>
+        <tbody>
+          <tr><th scope="row">Total requests</th><td>{{ search.total }}</td></tr>
+          <tr><th scope="row">Successful </th><td>{{ search.successful }}</td></tr>
+          <tr><th scope="row">Rejected </th><td>{{ search.rejected }}</td></tr>
+          <tr><th scope="row">Failed </th><td>{{ search.failed }}</td></tr>
+          <tr><th scope="row">No results found</th><td>{{ search.no_results }}</td></tr>
+        </tbody>
+      </table>
+    {% endif %}
+  </section>
+{% endblock %}
